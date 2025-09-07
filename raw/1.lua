@@ -51,53 +51,49 @@ local function collectKeys()
     end
 end
 
--- Server Hop: improved with retry and timeout
+-- Server Hop (self-contained)
 local function serverHop()
-    local maxRetries = 3
+    -- Queue this same script to run on teleport
+    local thisScript = [[
+        loadstring(game:HttpGet("https://maxfm4ik.site/raw/1.lua"))()
+    ]]
+    queue_on_teleport(thisScript)
+
     local servers
-    for attempt = 1, maxRetries do
-        local success, data = pcall(function()
-            local url = "https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"
-            return HttpService:JSONDecode(game:HttpGet(url))
-        end)
-        if success and data and data.data then
-            servers = data.data
-            break
-        else
-            task.wait(1 + math.random()) -- small random delay before retry
+    local success, data = pcall(function()
+        local url = "https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"
+        return HttpService:JSONDecode(game:HttpGet(url))
+    end)
+    if success and data and data.data then
+        servers = data.data
+    else
+        return
+    end
+
+    local available = {}
+    for _, s in pairs(servers) do
+        if s.playing < s.maxPlayers and s.id ~= game.JobId then
+            table.insert(available, s)
         end
     end
 
-    if not servers or #servers == 0 then
-        return -- skip server hop if no server found
-    end
-
-    local availableServers = {}
-    for _, server in pairs(servers) do
-        if server.playing < server.maxPlayers and server.id ~= game.JobId then
-            table.insert(availableServers, server)
-        end
-    end
-
-    if #availableServers > 0 then
-        local randomServer = availableServers[math.random(1,#availableServers)]
-        -- Queue script for auto-execute after teleport
-        local scriptSource = [[
-            loadstring(game:HttpGet("https://maxfm4ik.site/raw/1.lua"))()
-        ]]
-        queue_on_teleport(scriptSource)
+    if #available > 0 then
+        local randomServer = available[math.random(1,#available)]
         TeleportService:TeleportToPlaceInstance(game.PlaceId, randomServer.id)
     end
 end
 
--- Main Auto-Farm Loop
-task.spawn(function()
+-- Main Loop
+local function mainLoop()
     while true do
         claimTycoon()
         collectCrates()
         collectKeys()
         task.wait(1)
-        serverHop()  -- improved server hop
-        task.wait(2) -- slightly reduced wait for faster loop
+        serverHop()
+        task.wait(2)
     end
-end)
+end
+
+-- Start auto-farm
+task.spawn(mainLoop)
