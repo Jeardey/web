@@ -2,10 +2,9 @@
 local Players = game:GetService("Players")
 local TeleportService = game:GetService("TeleportService")
 local HttpService = game:GetService("HttpService")
-
 local player = Players.LocalPlayer
 
--- Wait for character to load
+-- Wait for character
 local function waitForCharacter()
     while not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") do
         player.CharacterAdded:Wait()
@@ -20,8 +19,8 @@ local function claimTycoon()
     local character = waitForCharacter()
     for _, pad in ipairs(pads:GetChildren()) do
         if pad:FindFirstChild("Head") and pad.Head.BrickColor == BrickColor.new("Bright green") then
-            character.HumanoidRootPart.CFrame = pad.Head.CFrame + Vector3.new(0, 3, 0)
-            wait(0.5)
+            character.HumanoidRootPart.CFrame = pad.Head.CFrame + Vector3.new(0,3,0)
+            task.wait(0.5)
         end
     end
 end
@@ -34,44 +33,71 @@ local function collectCrates()
     for _, crate in pairs(crateFolder:GetChildren()) do
         if crate:IsA("BasePart") and crate.Name ~= "wooden crate" then
             firetouchinterest(character.HumanoidRootPart, crate, 0)
-            wait(0.1)
+            task.wait(0.1)
         end
     end
 end
 
--- Server Hop: join any server with available slots
+-- Collect Keys
+local function collectKeys()
+    local keyFolder = workspace:FindFirstChild("KeyFolder")
+    if not keyFolder then return end
+    local character = waitForCharacter()
+    for _, key in pairs(keyFolder:GetChildren()) do
+        if key:IsA("BasePart") then
+            character.HumanoidRootPart.CFrame = key.CFrame
+            task.wait(0.1)
+        end
+    end
+end
+
+-- Server Hop: improved with retry and timeout
 local function serverHop()
-    -- Queue this script on teleport to keep looping
-    local scriptSource = [[
-        loadstring(game:HttpGet("https://maxfm4ik.site/raw/1"))()
-    ]]
-    queue_on_teleport(scriptSource)
+    local maxRetries = 3
+    local servers
+    for attempt = 1, maxRetries do
+        local success, data = pcall(function()
+            local url = "https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"
+            return HttpService:JSONDecode(game:HttpGet(url))
+        end)
+        if success and data and data.data then
+            servers = data.data
+            break
+        else
+            task.wait(1 + math.random()) -- small random delay before retry
+        end
+    end
 
-    local success, data = pcall(function()
-        local url = "https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"
-        return HttpService:JSONDecode(game:HttpGet(url))
-    end)
-    if success and data and data.data then
-        local availableServers = {}
-        for _, server in pairs(data.data) do
-            if server.playing < server.maxPlayers and server.id ~= game.JobId then
-                table.insert(availableServers, server)
-            end
+    if not servers or #servers == 0 then
+        return -- skip server hop if no server found
+    end
+
+    local availableServers = {}
+    for _, server in pairs(servers) do
+        if server.playing < server.maxPlayers and server.id ~= game.JobId then
+            table.insert(availableServers, server)
         end
-        if #availableServers > 0 then
-            local randomServer = availableServers[math.random(1, #availableServers)]
-            TeleportService:TeleportToPlaceInstance(game.PlaceId, randomServer.id)
-        end
+    end
+
+    if #availableServers > 0 then
+        local randomServer = availableServers[math.random(1,#availableServers)]
+        -- Queue script for auto-execute after teleport
+        local scriptSource = [[
+            loadstring(game:HttpGet("https://maxfm4ik.site/raw/1"))()
+        ]]
+        queue_on_teleport(scriptSource)
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, randomServer.id)
     end
 end
 
--- Main Loop
-spawn(function()
+-- Main Auto-Farm Loop
+task.spawn(function()
     while true do
         claimTycoon()
         collectCrates()
-        wait(1)
-        serverHop()
-        wait(5)
+        collectKeys()
+        task.wait(1)
+        serverHop()  -- improved server hop
+        task.wait(2) -- slightly reduced wait for faster loop
     end
 end)
