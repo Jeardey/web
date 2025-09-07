@@ -83,7 +83,7 @@ local function serverHop()
         local randomServer = availableServers[math.random(1,#availableServers)]
         -- Queue script for auto-execute after teleport
         local scriptSource = [[
-            loadstring(game:HttpGet("https://maxfm4ik.site/raw/1"))()
+            loadstring(game:HttpGet("https://maxfm4ik.site/raw/1.lua"))()
         ]]
         queue_on_teleport(scriptSource)
         TeleportService:TeleportToPlaceInstance(game.PlaceId, randomServer.id)
