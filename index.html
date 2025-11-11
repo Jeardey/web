@@ -155,7 +155,7 @@
         <p>I'm a small developer focusing on small, useful tools and learning something new every day. Here are some recent projects and places to reach me.</p>
 
         <div class="actions">
-          <a class="btn" href="https://github.com/Maxfm4ikProjects2" target="_blank" rel="noopener">View GitHub</a>
+          <a class="btn" href="https://github.com/Jeardey" target="_blank" rel="noopener">View GitHub</a>
         </div>
 
         <h3 style="margin-top:18px;color:var(--muted)">Featured projects</h3>
@@ -179,7 +179,7 @@
 
           <h4 style="margin-top:12px">Social</h4>
           <div class="socials">
-            <a class="icon-btn" href="https://github.com/Maxfm4ikProjects2" target="_blank" rel="noopener">GitHub</a>
+            <a class="icon-btn" href="https://github.com/Jeardey" target="_blank" rel="noopener">GitHub</a>
             <a class="icon-btn" href="https://discord.com/users/851061989820071946" target="_blank" rel="noopener">Discord</a>
             <a class="icon-btn" href="/about" target="_blank" rel="noopener">About</a>
           </div>
@@ -204,7 +204,7 @@
     </main>
 
     <footer>
-      <small>Made by Jeardey <span id="year"></span>. Source: <a href="https://github.com/Maxfm4ikProjects2" target="_blank" rel="noopener">GitHub</a></small>
+      <small>Made by Jeardey <span id="year"></span>. Source: <a href="https://github.com/Jeardey" target="_blank" rel="noopener">GitHub</a></small>
     </footer>
 
   </div>
@@ -240,7 +240,7 @@
         const reposEl = document.getElementById('repos');
         const featuredEl = document.getElementById('featured');
         try{
-          const res = await fetch('https://api.github.com/users/Maxfm4ikProjects2/repos?per_page=12&sort=updated');
+          const res = await fetch('https://api.github.com/users/Jeardey/repos?per_page=12&sort=updated');
           if(!res.ok) throw new Error('GitHub API error');
           const data = await res.json();
 
