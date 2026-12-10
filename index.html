@@ -1,320 +1,89 @@
-<!doctype html>
-<html lang="en">
+﻿<!doctype html>
+<html lang="en" id="top">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jeardey's personal site. Small projects, an old-web badge shelf, and a soft spot for R&amp;B and drum and bass.">
+  <meta name="theme-color" content="#181422">
   <title>Jeardey</title>
-  <meta name="description" content="Jeardey Portfolio." />
-  <link rel="icon" href="/favicon.ico">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root{
-      --bg:#0b1020;
-      --panel: rgba(255,255,255,0.04);
-      --muted: #9aa4c0;
-      --accent:#4f7cff;
-      --glass: rgba(255,255,255,0.04);
-      color-scheme: dark;
-      --max-width:1300px;
-      --aside-width:360px;
-      --aside-wide:520px;
-    }
-    [data-theme="light"]{
-      --bg:#eef6fb;
-      --panel: rgba(255,255,255,0.80);
-      --muted:#2f3e4d;
-      --accent:#0b63ff;
-      --glass: rgba(255,255,255,0.75);
-      color-scheme: light;
-    }
-
-    *{box-sizing:border-box}
-    html,body{height:100%;}
-    body{
-      margin:0;font-family:'Poppins',system-ui,Segoe UI,Roboto,Arial;
-      background: radial-gradient(1200px 600px at 10% 10%, rgba(79,124,255,0.06), transparent), var(--bg);
-      color:var(--muted);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
-      display:flex;align-items:center;justify-content:center;padding:24px;min-height:100vh;
-    }
-
-    /* Respect prefers-reduced-motion */
-    @media (prefers-reduced-motion: reduce) {
-      .animated, .card, #featured.scrollable, #repos.scrollable, .bg-shapes { animation: none !important; transition: none !important; }
-    }
-
-    /* entrance animation (kept) */
-    .site{width:100%;max-width:var(--max-width);background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent 40%);border-radius:14px;padding:22px;backdrop-filter: blur(6px);box-shadow:0 12px 30px rgba(20,30,45,0.12);overflow:hidden;position:relative;opacity:0;transform:translateY(8px);transition:opacity .6s ease, transform .6s cubic-bezier(.2,.9,.3,1)}
-    .site.is-loaded{opacity:1;transform:none}
-
-    header{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:18px}
-    .brand{display:flex;align-items:center;gap:12px}
-    .avatar{width:56px;height:56px;border-radius:50%;background-image:url('https://avatars.githubusercontent.com/u/113830259?s=400&u=cdec3dabf587f1605faf0368e13513d8fe868285&v=4');background-size:cover;background-position:center;border:2px solid rgba(0,0,0,0.06);flex:0 0 auto;transition:transform .45s cubic-bezier(.2,.9,.3,1)}
-
-    h1{font-size:1.05rem;margin:0;color:var(--muted)}
-    p.lead{margin:0;font-weight:600;color:var(--muted);opacity:0.95}
-
-    nav{display:flex;gap:8px;align-items:center}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--panel);color:var(--muted);text-decoration:none;border:1px solid rgba(0,0,0,0.06);font-weight:600;font-size:0.9rem}
-
-    main{display:grid;grid-template-columns:1fr var(--aside-width);gap:24px;align-items:start;min-height:60vh}
-    .site.wide-aside main{grid-template-columns:1fr var(--aside-wide)}
-
-    main > section, main > aside, .hero, .panel, .projects, .card {min-width:0}
-
-    .hero{padding:20px;border-radius:12px;background:var(--panel);border:1px solid rgba(0,0,0,0.06);position:relative;z-index:2}
-    .hero h2{margin:0 0 8px 0;color:var(--muted);font-size:1.6rem;letter-spacing:-0.2px}
-    .hero p{margin:0 0 14px 0;color:var(--muted);max-width:54ch}
-
-    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
-
-    .projects{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-    /* reveal animation kept for cards; hover lift removed per request */
-    .card{background:var(--glass);padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);min-height:76px;display:flex;flex-direction:column;justify-content:space-between;opacity:0;transform:translateY(10px) scale(.995);transition:opacity .36s ease, transform .36s cubic-bezier(.2,.9,.3,1), box-shadow .18s ease}
-    .card.reveal{opacity:1;transform:none}
-
-    .card h3{margin:0 0 6px 0;color:var(--muted);font-size:1rem;word-break:break-word}
-    .card p{margin:0;font-size:0.9rem;color:var(--muted);min-height:36px}
-    .card a{display:inline-block;margin-top:8px;font-weight:600;color:var(--accent);text-decoration:none}
-
-    /* scrollable featured */
-    #featured.scrollable{max-height:calc(60vh);overflow:auto;padding-right:8px}
-
-    aside{position:relative}
-    .panel{background:var(--panel);padding:14px;border-radius:12px;border:1px solid rgba(0,0,0,0.06);}
-    .panel.hint{transform:translateY(0)}
-    .panel h4{margin:0 0 8px 0;color:var(--muted)}
-    .skills{display:flex;flex-wrap:wrap;gap:8px}
-    .chip{padding:6px 8px;border-radius:999px;background:transparent;border:1px dashed rgba(0,0,0,0.06);font-weight:600;color:var(--muted);font-size:0.85rem}
-
-    .socials{display:flex;gap:8px;margin-top:12px}
-    .icon-btn{display:inline-flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:transparent;border:1px solid rgba(0,0,0,0.06);text-decoration:none;color:var(--muted);font-weight:600}
-
-    #repos.scrollable{max-height:calc(40vh);overflow:auto;padding-right:8px}
-
-    footer{margin-top:18px;color:var(--muted);font-size:0.85rem;text-align:center}
-
-    /* responsive/mobile improvements */
-    @media (max-width:980px){
-      main{grid-template-columns:1fr}
-      aside{order:2}
-      .site{padding:18px}
-    }
-    @media (max-width:600px){
-      /* align top so scrolling shows content naturally and avoid centered whitespace */
-      body{align-items:flex-start;padding:16px;}
-      .site{padding:16px;border-radius:12px;margin-top:6px}
-      .avatar{width:44px;height:44px}
-      .hero h2{font-size:1.3rem}
-      .projects{grid-template-columns:1fr}
-      #featured.scrollable{max-height:50vh}
-      #repos.scrollable{max-height:30vh}
-      .site{box-shadow:0 8px 18px rgba(10,20,40,0.08)}
-    }
-
-    /* animated background shapes (kept) */
-    .bg-shapes{position:absolute;right:-120px;top:-60px;width:420px;height:420px;border-radius:40%;filter:blur(40px);opacity:0.08;background:linear-gradient(135deg,var(--accent),#7de0ff);z-index:0;transform:translateY(0);transition:transform 10s linear}
-    .site.is-loaded .bg-shapes{transform:translateY(-20px)}
-
-    .site > header, main, footer{position:relative;z-index:1}
-
-    /* scrollbar styling */
-    #featured.scrollable::-webkit-scrollbar, #repos.scrollable::-webkit-scrollbar{width:10px}
-    #featured.scrollable::-webkit-scrollbar-thumb, #repos.scrollable::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.06);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
-
-    .loader{display:inline-block;width:18px;height:18px;border:3px solid rgba(0,0,0,0.06);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
-    @keyframes spin{to{transform:rotate(360deg)}}
-
-    .muted{color:var(--muted)}
-    .hidden{display:none}
-
-  </style>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="home.css">
+  <script src="badges.js" defer></script>
 </head>
 <body>
-  <div class="site animated" id="site" role="main">
-    <div class="bg-shapes" aria-hidden="true"></div>
-
-    <header>
-      <div class="brand">
-        <div class="avatar" aria-hidden="true"></div>
-        <div>
-          <h1>Jeardey</h1>
-          <p class="lead">Self-taught coder</p>
-        </div>
-      </div>
-
+  <div class="page">
+    <header class="site-header">
+      <a class="wordmark" href="#top"><span aria-hidden="true">✱</span> jeardey.me</a>
       <nav aria-label="Main navigation">
-        <a class="btn" href="#contact">Contact</a>
-        <button id="themeToggle" class="btn" title="Toggle theme">Toggle theme</button>
+        <a href="#about">about</a>
+        <a href="#projects">projects</a>
+        <a href="#badges">badges</a>
       </nav>
     </header>
 
     <main>
-      <section class="hero" aria-labelledby="hero-heading">
-        <h2 id="hero-heading">Hey I'm Max 👋</h2>
-        <p>I'm a small developer focusing on small, useful tools and learning something new every day. Here are some recent projects and places to reach me.</p>
-
-        <div class="actions">
-          <a class="btn" href="https://github.com/Jeardey" target="_blank" rel="noopener">View GitHub</a>
+      <section id="about" class="intro" aria-labelledby="intro-title">
+        <div>
+          <h1 id="intro-title">Hey, I’m <span>Jeardey!</span></h1>
+          <p>I’m a self-taught developer who likes tweaking stuff, picking up new languages, and helping out on small projects when something catches my eye. A few of my projects live outside GitHub. I’m usually listening to R&amp;B or drum and bass.</p>
+          <div class="actions">
+            <a class="button button-primary" href="https://github.com/Jeardey">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="button" href="mailto:admin@jeardey.me">Email me <span aria-hidden="true">↗</span></a>
+          </div>
         </div>
 
-        <h3 style="margin-top:18px;color:var(--muted)">Featured projects</h3>
-        <div id="featured" class="projects scrollable" aria-live="polite">
-          <!-- JS injects featured cards and GitHub repos -->
-          <div class="card"><div class="loader" aria-hidden="true"></div></div>
-        </div>
+        <figure class="cassette">
+          <svg viewBox="0 0 96 66" aria-hidden="true" shape-rendering="crispEdges">
+            <g fill="#cbb4f4">
+              <path d="M12 0h2v5h5v2h-5v5h-2V7H7V5h5zM4 10h1v2h2v1H5v2H4v-2H2v-1h2zM85 7h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2zM92 13h2v2h2v2h-2v2h-2v-2h-2v-2h2zM91 59h2v3h3v2h-3v2h-2v-2h-3v-2h3z"/>
+            </g>
+            <path fill="#ffc394" d="M16 20h63v1h3v2h2v37h-2v2H13v-2h-2V23h2v-2h3z"/>
+            <path fill="#181422" d="M17 25h61v2h2v25h-2v2h-2v7h-3v-4h-3v-3h-4v-2H30v2h-4v3h-3v4h-3v-7h-2v-2h-3V27h2zM14 23h2v2h-2zm64 0h2v2h-2zM14 57h2v2h-2zm64 0h2v2h-2zM27 57h3v3h-3zm9 0h3v3h-3zm23 0h3v3h-3zm9 0h3v3h-3z"/>
+            <path fill="#cbb4f4" d="M23 32h50v2h2v2h2v8h-2v2h-2v2H23v-2h-2v-2h-2v-8h2v-2h2z"/>
+            <path fill="#181422" d="M29 35h5v1h2v2h1v5h-1v2h-2v1h-5v-1h-2v-2h-1v-5h1v-2h2zm34 0h5v1h2v2h1v5h-1v2h-2v1h-5v-1h-2v-2h-1v-5h1v-2h2zM39 36h18v8H39z"/>
+            <path fill="#ffc394" d="M30 37h3v2h2v3h-2v2h-3v-2h-2v-3h2zm34 0h3v2h2v3h-2v2h-3v-2h-2v-3h2z"/>
+          </svg>
+          <figcaption>R&amp;B / DRUM &amp; BASS</figcaption>
+        </figure>
       </section>
 
-      <aside>
-        <div class="panel hint" id="panelSkills">
-          <h4>Skills</h4>
-          <div class="skills">
-            <span class="chip">Python</span>
-            <span class="chip">Go</span>
-            <span class="chip">C</span>
-            <span class="chip">Web</span>
-            <span class="chip">Linux</span>
-            <span class="chip">APIs</span>
+      <section id="projects" class="section" aria-labelledby="projects-title">
+        <h2 id="projects-title">projects</h2>
+        <article class="project">
+          <span class="project-icon" aria-hidden="true">&lt;/&gt;</span>
+          <div class="project-info">
+            <h3>Discord Fake Game Launcher</h3>
+            <p>A small tool for spoofing Discord’s game activity.</p>
           </div>
+          <a class="project-link" href="https://github.com/Jeardey/discord-fake-game-launcher" aria-label="View the Discord Fake Game Launcher repository">View repo <span aria-hidden="true">↗</span></a>
+        </article>
+      </section>
 
-          <h4 style="margin-top:12px">Social</h4>
-          <div class="socials">
-            <a class="icon-btn" href="https://github.com/Jeardey" target="_blank" rel="noopener">GitHub</a>
-            <a class="icon-btn" href="https://discord.com/users/851061989820071946" target="_blank" rel="noopener">Discord</a>
-            <a class="icon-btn" href="/about" target="_blank" rel="noopener">About</a>
-          </div>
-
+      <section id="badges" class="section badge-section" aria-labelledby="badges-title">
+        <h2 id="badges-title">badges</h2>
+        <ul class="badges">
+          <li><a href="#top"><img src="img/badges/jeardey.png" width="88" height="31" alt="Jeardey.me — back to top"></a></li>
+          <li><img src="img/badges/self-taught.png" width="88" height="31" alt="Self taught"></li>
+          <li><img src="img/badges/rnb.png" width="88" height="31" alt="R&amp;B"></li>
+          <li><img src="img/badges/drum-and-bass.png" width="88" height="31" alt="Drum and bass"></li>
+          <li><img src="img/badges/tweak-it.png" width="88" height="31" alt="Tweak it"></li>
+          <li><img src="img/badges/small-web.png" width="88" height="31" alt="Small web"></li>
+        </ul>
+        <div class="badge-share">
+          <button class="text-button" id="copy-badge" type="button" hidden>Copy my badge HTML</button>
+          <span class="copy-status" id="copy-status" role="status"></span>
+          <textarea id="badge-html" aria-label="Jeardey badge HTML" rows="3" readonly hidden>&lt;a href="https://jeardey.me/"&gt;&lt;img src="https://jeardey.me/img/badges/jeardey.png" alt="Jeardey.me" width="88" height="31"&gt;&lt;/a&gt;</textarea>
         </div>
-
-        <div class="panel" style="margin-top:12px" id="contact">
-          <h4>Contact</h4>
-          <p class="muted">Prefer email? Press the envelope to open your mail client.</p>
-          <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
-            <button id="openMail" class="btn">✉️ Email</button>
-            <span id="email" class="muted">admin@jeardey.me</span>
-          </div>
-        </div>
-
-        <div class="panel" style="margin-top:12px">
-          <h4>Recent GitHub</h4>
-          <div id="repos" class="scrollable" style="display:grid;gap:8px;margin-top:8px"></div>
-        </div>
-      </aside>
-
+      </section>
     </main>
 
-    <footer>
-      <small>Made by Jeardey <span id="year"></span>. Source: <a href="https://github.com/Jeardey" target="_blank" rel="noopener">GitHub</a></small>
+    <footer class="site-footer">
+      <div>
+        <a href="mailto:admin@jeardey.me">admin@jeardey.me</a>
+        <p>i may reply (or not xd)</p>
+      </div>
+      <a href="#top">back to top <span aria-hidden="true">↑</span></a>
     </footer>
-
   </div>
-
-  <script>
-    (function(){
-      const email = 'max@maxfm4ik.site';
-      const site = document.getElementById('site');
-      document.getElementById('year').textContent = new Date().getFullYear();
-
-      // Theme toggle (uses data-theme on html element)
-      const themeToggle = document.getElementById('themeToggle');
-      const html = document.documentElement;
-      const stored = localStorage.getItem('site-theme');
-      if(stored) html.setAttribute('data-theme', stored);
-      themeToggle.addEventListener('click', ()=>{
-        const current = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-        html.setAttribute('data-theme', current);
-        localStorage.setItem('site-theme', current);
-      });
-
-      // entrance animation
-      window.requestAnimationFrame(()=>{
-        site.classList.add('is-loaded');
-      });
-
-      document.getElementById('openMail').addEventListener('click', ()=>{
-        window.location.href = 'mailto:'+email+'?subject=Hi%20Max';
-      });
-
-      // Fetch public GitHub repos (client-side)
-      async function fetchRepos(){
-        const reposEl = document.getElementById('repos');
-        const featuredEl = document.getElementById('featured');
-        try{
-          const res = await fetch('https://api.github.com/users/Jeardey/repos?per_page=12&sort=updated');
-          if(!res.ok) throw new Error('GitHub API error');
-          const data = await res.json();
-
-          // Show top 8 as cards with a staggered reveal
-          featuredEl.innerHTML = '';
-          const top = data.slice(0,8);
-          top.forEach((r, idx)=>{
-            const card = document.createElement('article');
-            card.className='card';
-            card.innerHTML = `<h3>${escapeHtml(r.name)}</h3><p class="muted">${escapeHtml(r.description||'No description')}</p><a href="${r.html_url}" target="_blank" rel="noopener">View on GitHub →</a>`;
-            featuredEl.appendChild(card);
-            // stagger reveal
-            setTimeout(()=> card.classList.add('reveal'), 150 + idx*80);
-          });
-
-          // sidebar list
-          reposEl.innerHTML = '';
-          data.slice(0,12).forEach((r, idx)=>{
-            const el = document.createElement('div');
-            el.style.display='flex';el.style.justifyContent='space-between';el.style.alignItems='center';
-            el.innerHTML = `<a href="${r.html_url}" target="_blank" rel="noopener">${escapeHtml(r.name)}</a><small class="muted">★ ${r.stargazers_count}</small>`;
-            reposEl.appendChild(el);
-            // reveal for list items too
-            el.style.opacity='0';el.style.transform='translateY(6px)';
-            setTimeout(()=>{el.style.transition='opacity .35s ease, transform .35s cubic-bezier(.2,.9,.3,1)';el.style.opacity='1';el.style.transform='none'}, 220 + idx*40);
-          });
-
-          // IntersectionObserver: reveal cards when scrolled into view
-          const io = new IntersectionObserver((entries)=>{
-            entries.forEach(ent=>{
-              if(ent.isIntersecting) ent.target.classList.add('reveal');
-            });
-          }, {threshold:0.18});
-          document.querySelectorAll('.card').forEach(c=> io.observe(c));
-
-        }catch(err){
-          console.warn(err);
-          featuredEl.innerHTML = '<div class="card"><p class="muted">Could not load GitHub repos. You can still add projects manually below.</p></div>';
-          reposEl.innerHTML = '<div class="muted">Could not load repos</div>';
-        }
-      }
-
-      // Safe HTML escape
-      function escapeHtml(s){
-        return String(s).replace(/[&<>\\"']/g, function(c){
-          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-        });
-      }
-
-      fetchRepos();
-
-      // subtle floating animation for background shapes (kept)
-      (function floatBg(){
-        const bg = document.querySelector('.bg-shapes');
-        let dir = 1;
-        if(!bg) return;
-        let pos = 0;
-        function step(){
-          pos += 0.02 * dir;
-          if(pos > 18 || pos < -18) dir *= -1;
-          bg.style.transform = `translateY(${ -10 + pos }px)`;
-          requestAnimationFrame(step);
-        }
-        // stop if user prefers reduced motion
-        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-        if(!mq || !mq.matches) requestAnimationFrame(step);
-      })();
-
-      // accessibility: focus visible for keyboard users
-      document.addEventListener('keydown', function(e){
-        if(e.key==='Tab') document.body.classList.add('show-focus');
-      });
-
-    })();
-  </script>
 </body>
 </html>
