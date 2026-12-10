@@ -1,89 +1,18 @@
 ﻿<!doctype html>
-<html lang="en" id="top">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Jeardey's personal site. Small projects, an old-web badge shelf, and a soft spot for R&amp;B and drum and bass.">
-  <meta name="theme-color" content="#181422">
+  <meta name="description" content="Jeardey — self-taught developer.">
   <title>Jeardey</title>
   <link rel="icon" href="favicon.ico">
+  <script src="theme.js"></script>
   <link rel="stylesheet" href="home.css">
-  <script src="badges.js" defer></script>
 </head>
 <body>
-  <div class="page">
-    <header class="site-header">
-      <a class="wordmark" href="#top"><span aria-hidden="true">✱</span> jeardey.me</a>
-      <nav aria-label="Main navigation">
-        <a href="#about">about</a>
-        <a href="#projects">projects</a>
-        <a href="#badges">badges</a>
-      </nav>
-    </header>
-
-    <main>
-      <section id="about" class="intro" aria-labelledby="intro-title">
-        <div>
-          <h1 id="intro-title">Hey, I’m <span>Jeardey!</span></h1>
-          <p>I’m a self-taught developer who likes tweaking stuff, picking up new languages, and helping out on small projects when something catches my eye. A few of my projects live outside GitHub. I’m usually listening to R&amp;B or drum and bass.</p>
-          <div class="actions">
-            <a class="button button-primary" href="https://github.com/Jeardey">GitHub <span aria-hidden="true">↗</span></a>
-            <a class="button" href="mailto:admin@jeardey.me">Email me <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-
-        <figure class="cassette">
-          <svg viewBox="0 0 96 66" aria-hidden="true" shape-rendering="crispEdges">
-            <g fill="#cbb4f4">
-              <path d="M12 0h2v5h5v2h-5v5h-2V7H7V5h5zM4 10h1v2h2v1H5v2H4v-2H2v-1h2zM85 7h2v2h-2zm2 2h2v2h-2zm2-2h2v2h-2zm-4 4h2v2h-2zm4 0h2v2h-2zM92 13h2v2h2v2h-2v2h-2v-2h-2v-2h2zM91 59h2v3h3v2h-3v2h-2v-2h-3v-2h3z"/>
-            </g>
-            <path fill="#ffc394" d="M16 20h63v1h3v2h2v37h-2v2H13v-2h-2V23h2v-2h3z"/>
-            <path fill="#181422" d="M17 25h61v2h2v25h-2v2h-2v7h-3v-4h-3v-3h-4v-2H30v2h-4v3h-3v4h-3v-7h-2v-2h-3V27h2zM14 23h2v2h-2zm64 0h2v2h-2zM14 57h2v2h-2zm64 0h2v2h-2zM27 57h3v3h-3zm9 0h3v3h-3zm23 0h3v3h-3zm9 0h3v3h-3z"/>
-            <path fill="#cbb4f4" d="M23 32h50v2h2v2h2v8h-2v2h-2v2H23v-2h-2v-2h-2v-8h2v-2h2z"/>
-            <path fill="#181422" d="M29 35h5v1h2v2h1v5h-1v2h-2v1h-5v-1h-2v-2h-1v-5h1v-2h2zm34 0h5v1h2v2h1v5h-1v2h-2v1h-5v-1h-2v-2h-1v-5h1v-2h2zM39 36h18v8H39z"/>
-            <path fill="#ffc394" d="M30 37h3v2h2v3h-2v2h-3v-2h-2v-3h2zm34 0h3v2h2v3h-2v2h-3v-2h-2v-3h2z"/>
-          </svg>
-          <figcaption>R&amp;B / DRUM &amp; BASS</figcaption>
-        </figure>
-      </section>
-
-      <section id="projects" class="section" aria-labelledby="projects-title">
-        <h2 id="projects-title">projects</h2>
-        <article class="project">
-          <span class="project-icon" aria-hidden="true">&lt;/&gt;</span>
-          <div class="project-info">
-            <h3>Discord Fake Game Launcher</h3>
-            <p>A small tool for spoofing Discord’s game activity.</p>
-          </div>
-          <a class="project-link" href="https://github.com/Jeardey/discord-fake-game-launcher" aria-label="View the Discord Fake Game Launcher repository">View repo <span aria-hidden="true">↗</span></a>
-        </article>
-      </section>
-
-      <section id="badges" class="section badge-section" aria-labelledby="badges-title">
-        <h2 id="badges-title">badges</h2>
-        <ul class="badges">
-          <li><a href="#top"><img src="img/badges/jeardey.png" width="88" height="31" alt="Jeardey.me — back to top"></a></li>
-          <li><img src="img/badges/self-taught.png" width="88" height="31" alt="Self taught"></li>
-          <li><img src="img/badges/rnb.png" width="88" height="31" alt="R&amp;B"></li>
-          <li><img src="img/badges/drum-and-bass.png" width="88" height="31" alt="Drum and bass"></li>
-          <li><img src="img/badges/tweak-it.png" width="88" height="31" alt="Tweak it"></li>
-          <li><img src="img/badges/small-web.png" width="88" height="31" alt="Small web"></li>
-        </ul>
-        <div class="badge-share">
-          <button class="text-button" id="copy-badge" type="button" hidden>Copy my badge HTML</button>
-          <span class="copy-status" id="copy-status" role="status"></span>
-          <textarea id="badge-html" aria-label="Jeardey badge HTML" rows="3" readonly hidden>&lt;a href="https://jeardey.me/"&gt;&lt;img src="https://jeardey.me/img/badges/jeardey.png" alt="Jeardey.me" width="88" height="31"&gt;&lt;/a&gt;</textarea>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div>
-        <a href="mailto:admin@jeardey.me">admin@jeardey.me</a>
-        <p>i may reply (or not xd)</p>
-      </div>
-      <a href="#top">back to top <span aria-hidden="true">↑</span></a>
-    </footer>
-  </div>
+  <header><a class="brand" href="index.html"><i aria-hidden="true"></i>jeardey.me</a><nav aria-label="Main navigation"><a href="index.html" aria-current="page">Index</a><a href="about.html">About</a><a href="projects.html">Projects</a></nav></header>
+  <main class="hero"><div class="intro"><h1>jeardey<span>.</span></h1><p>Self-taught developer.</p></div><div class="orb" aria-hidden="true"><img class="knot" src="img/halftone-knot.png" alt="" fetchpriority="high"><canvas hidden></canvas></div></main>
+  <footer><div class="social"><a href="https://github.com/Jeardey">GitHub</a><a href="mailto:admin@jeardey.me">Email</a></div><label id="theme-control" hidden>Theme <select id="theme"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label></footer>
+  <script src="orb.js"></script>
 </body>
 </html>
