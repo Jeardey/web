@@ -1,2 +1,2 @@
 # web
-repository for maxfm4ik.site
+repository for jeardey.me
