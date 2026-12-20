@@ -16,7 +16,10 @@ const roomMax = 60;
 const perIpMax = 8;
 const chunkBytes = 4800;
 const password = process.env.ROOM_ADMIN_PASSWORD ?? '';
-const configured = !!process.env.LIVEVOICE_REDIS_URL && password.length >= 32;
+const redisUrl = process.env.LIVEVOICE_REDIS_URL ?? '';
+// Local loopback tests can use plain Redis; hosted traffic must use TLS.
+const configured = (process.env.VERCEL ? redisUrl.startsWith('rediss://') : !!redisUrl) &&
+  password.length >= 32;
 const sha = value => createHash('sha256').update(value).digest();
 const allowed = new Set((process.env.LIVEVOICE_ORIGINS ??
   'https://jeardey.me,https://www.jeardey.me,https://web-roan-six-28.vercel.app').split(',').map(s => s.trim()));
@@ -108,8 +111,8 @@ async function connectRedis() {
   if (!setup) {
     const options = { lazyConnect: true, enableOfflineQueue: false, connectTimeout: 2500,
       commandTimeout: 2500, maxRetriesPerRequest: 1 };
-    db = new Redis(process.env.LIVEVOICE_REDIS_URL, options);
-    subscriber = new Redis(process.env.LIVEVOICE_REDIS_URL, options);
+    db = new Redis(redisUrl, options);
+    subscriber = new Redis(redisUrl, options);
     db.on('error', () => {});
     subscriber.on('error', () => {});
     subscriber.on('close', () => {
