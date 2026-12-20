@@ -1,0 +1,6 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+button:disabled, input:disabled { opacity: .6; cursor: not-allowed; }
