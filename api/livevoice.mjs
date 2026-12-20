@@ -20,6 +20,14 @@ const redisUrl = process.env.LIVEVOICE_REDIS_URL ?? '';
 // Local loopback tests can use plain Redis; hosted traffic must use TLS.
 const configured = (process.env.VERCEL ? redisUrl.startsWith('rediss://') : !!redisUrl) &&
   password.length >= 32;
+
+// Log configuration categories only, never secrets or connection URLs.
+if (process.env.VERCEL && !configured) {
+  const reason = !redisUrl ? 'missing Redis URL' : !redisUrl.startsWith('rediss://') ?
+    'Redis URL does not use TLS' : !password ? 'missing admin password' : 'admin password must be at least 32 characters';
+  console.warn('[LiveVoice] Unavailable:', reason);
+}
+let redisWarning = false;
 const sha = value => createHash('sha256').update(value).digest();
 const allowed = new Set((process.env.LIVEVOICE_ORIGINS ??
   'https://jeardey.me,https://www.jeardey.me,https://web-roan-six-28.vercel.app').split(',').map(s => s.trim()));
@@ -169,7 +177,13 @@ server.on('upgrade', async (req, stream, head) => {
   try {
     await connectRedis();
     sockets.handleUpgrade(req, stream, head, ws => { void join(ws, r); });
-  } catch { reject(503, 'Service Unavailable'); }
+  } catch {
+    if (!redisWarning) {
+      redisWarning = true;
+      console.warn('[LiveVoice] Could not initialize the Redis connection or WebSocket.');
+    }
+    reject(503, 'Service Unavailable');
+  }
 });
 
 async function join(ws, r) {
