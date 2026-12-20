@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveVoice Room — Admin Broadcast & Chat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            925: '#0c121e',
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for Chat & Sidebar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Smooth canvas rendering */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased h-screen w-full overflow-hidden flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- ==================== MAIN ROOM LAYOUT (IMMEDIATE GUEST ENTRY) ==================== -->
+    <div id="room-screen" class="flex-1 flex flex-col h-full w-full overflow-hidden">
+
+        <!-- Top Navigation Header -->
+        <header class="h-16 shrink-0 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-semibold text-white truncate">LiveVoice Room</h2>
+                        <span id="header-air-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700">
+                            <span id="header-air-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                            <span id="header-air-text">WAITING FOR ADMIN</span>
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 truncate">
+                        <span id="guest-count-label">1</span> guest online • Instant Admin audio
+                    </p>
+                </div>
+            </div>
+
+            <!-- Header Auth Controls: ONLY Admin Login (Guest) OR Admin (Live) + Logout -->
+            <div class="flex items-center gap-2 shrink-0 relative">
+                <button id="admin-login-btn" type="button"
+                    class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition">
+                    Admin Login
+                </button>
+
+                <div id="admin-session-controls" class="hidden items-center gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                        Admin (Live)
+                    </span>
+                    <button id="admin-logout-btn" type="button"
+                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                        Logout
+                    </button>
+                </div>
+
+                <!-- Tiny Password-Only Admin Login Popover -->
+                <div id="admin-login-popover" class="hidden absolute right-0 top-12 z-50 w-72 bg-slate-900 border border-slate-700/90 rounded-2xl p-4 shadow-2xl">
+                    <form id="admin-password-form" class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-white">Admin Access</span>
+                            <button id="close-popover-btn" type="button" class="text-slate-400 hover:text-white text-xs">✕</button>
+                        </div>
+                        <input id="admin-password-input" type="password" autocomplete="current-password" required
+                            placeholder="Password (admin)"
+                            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <p id="admin-login-error" class="hidden text-[11px] text-rose-400">Incorrect password. Try <code class="font-mono">admin</code>.</p>
+                        <button type="submit"
+                            class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                            Unlock Mic
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </header>
+
+        <!-- Non-Blocking Autoplay Unlock Banner (Guests Only) -->
+        <div id="autoplay-banner" class="hidden shrink-0 bg-amber-500/15 border-b border-amber-500/30 px-4 py-2.5">
+            <div class="max-w-4xl mx-auto flex items-center justify-between gap-3">
+                <p class="text-xs sm:text-sm text-amber-200 font-medium">
+                    Browser blocked automatic audio playback. Tap to hear the Admin immediately.
+                </p>
+                <button id="enable-audio-btn" type="button"
+                    class="shrink-0 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition">
+                    Tap to Unmute / Enable Audio
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area: Focused Voice Stage + Optional Compact Chat Strip -->
+        <main class="flex-1 flex flex-col min-w-0 min-h-0 bg-slate-950">
+
+            <!-- AUDIO STAGE PANEL -->
+            <section class="shrink-0 p-4 sm:p-6 border-b border-slate-800/80 bg-gradient-to-b from-slate-900/70 to-slate-950">
+                <div class="max-w-4xl mx-auto bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span id="stage-status-dot" class="w-3 h-3 rounded-full bg-slate-600 shrink-0"></span>
+                            <div class="min-w-0">
+                                <h1 id="stage-status-text" class="text-base sm:text-lg font-bold text-white truncate">
+                                    WAITING FOR ADMIN
+                                </h1>
+                                <p id="stage-subtext" class="text-xs text-slate-400 truncate">
+                                    Connected as Guest • Audio plays automatically as soon as Admin talks
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <!-- Admin Talk Button -->
+                            <button id="admin-mic-btn" type="button"
+                                class="hidden items-center justify-center gap-2 px-5 py-3 rounded-2xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition">
+                                <svg id="mic-icon-off" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                                </svg>
+                                <svg id="mic-icon-on" class="hidden w-5 h-5 animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3z" />
+                                    <path d="M19 10v1a7 7 0 01-14 0v-1H3v1a9 9 0 008 8.94V22h2v-2.06A9 9 0 0021 11v-1h-2z" />
+                                </svg>
+                                <span id="admin-mic-label">Start Mic / Talk</span>
+                            </button>
+
+                            <!-- Guest Mute/Unmute Toggle -->
+                            <button id="listener-toggle-btn" type="button"
+                                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-semibold text-sm border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-100 transition">
+                                <span id="listener-toggle-label">Audio On</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Audio Level Meter & Waveform Canvas -->
+                    <div class="space-y-2">
+                        <div class="h-16 w-full bg-slate-950 border border-slate-800/90 rounded-2xl overflow-hidden relative">
+                            <canvas id="waveform-canvas"></canvas>
+                            <div id="waveform-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <span class="text-xs text-slate-500 font-medium">Live audio meter idle</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-[11px] font-medium text-slate-400 shrink-0">Level</span>
+                            <div class="flex-1 h-2 bg-slate-900 border border-slate-800 rounded-full overflow-hidden">
+                                <div id="level-meter-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-indigo-400 to-rose-500 transition-[width] duration-75"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Compact Optional Chat Strip -->
+            <div class="flex-1 flex flex-col min-h-0 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-3 pb-3">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Room Chat</span>
+                    <span class="text-[11px] text-slate-500">Optional text strip</span>
+                </div>
+
+                <div id="chat-messages" class="flex-1 overflow-y-auto rounded-2xl bg-slate-900/50 border border-slate-800/80 p-3 space-y-2">
+                    <div id="chat-inner" class="flex flex-col gap-2">
+                        <div class="text-center text-[11px] text-slate-500 py-1">
+                            Open another tab to test Admin mic broadcasting & instant Guest playback.
+                        </div>
+                    </div>
+                </div>
+
+                <form id="chat-form" class="mt-2.5 flex items-center gap-2">
+                    <input type="text" id="chat-input" autocomplete="off" maxlength="400"
+                        placeholder="Say something in chat..."
+                        class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit"
+                        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition">
+                        Send
+                    </button>
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-2xl"></div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const CHANNEL_NAME = 'livevoice_instant_room_v1';
+            const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+            const guestId = 'g_' + Math.random().toString(36).slice(2, 9);
+            const peerLastSeen = new Map(); // id -> { role, isLive, ts }
+            let isAdmin = false;
+            let isAdminLive = false;
+            let isGuestMuted = false;
+            let remoteAdminLive = false;
+            let remoteAdminTimer = null;
+
+            // Admin Recorder State
+            let micStream = null;
+            let mediaRecorder = null;
+            let adminAudioCtx = null;
+            let adminAnalyser = null;
+            let levelRafId = null;
+
+            // Guest Web Audio Playback Queue
+            let playbackCtx = null;
+            let nextChunkTime = 0;
+            let playbackQueue = Promise.resolve();
+            let currentAudioEl = null; // Fallback HTMLAudioElement if decodeAudioData fails
+            let listenerWaveData = new Uint8Array(64);
+            let currentLevel = 0;
+
+            // DOM
+            const headerAirBadge = document.getElementById('header-air-badge');
+            const headerAirDot = document.getElementById('header-air-dot');
+            const headerAirText = document.getElementById('header-air-text');
+            const guestCountLabel = document.getElementById('guest-count-label');
+
+            const adminLoginBtn = document.getElementById('admin-login-btn');
+            const adminSessionControls = document.getElementById('admin-session-controls');
+            const adminLogoutBtn = document.getElementById('admin-logout-btn');
+            const adminLoginPopover = document.getElementById('admin-login-popover');
+            const closePopoverBtn = document.getElementById('close-popover-btn');
+            const adminPasswordForm = document.getElementById('admin-password-form');
+            const adminPasswordInput = document.getElementById('admin-password-input');
+            const adminLoginError = document.getElementById('admin-login-error');
+
+            const autoplayBanner = document.getElementById('autoplay-banner');
+            const enableAudioBtn = document.getElementById('enable-audio-btn');
+
+            const stageStatusDot = document.getElementById('stage-status-dot');
+            const stageStatusText = document.getElementById('stage-status-text');
+            const stageSubtext = document.getElementById('stage-subtext');
+
+            const adminMicBtn = document.getElementById('admin-mic-btn');
+            const adminMicLabel = document.getElementById('admin-mic-label');
+            const micIconOff = document.getElementById('mic-icon-off');
+            const micIconOn = document.getElementById('mic-icon-on');
+
+            const listenerToggleBtn = document.getElementById('listener-toggle-btn');
+            const listenerToggleLabel = document.getElementById('listener-toggle-label');
+
+            const waveformCanvas = document.getElementById('waveform-canvas');
+            const waveformOverlay = document.getElementById('waveform-overlay');
+            const levelMeterBar = document.getElementById('level-meter-bar');
+            const canvasCtx = waveformCanvas.getContext('2d');
+
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInner = document.getElementById('chat-inner');
+            const chatForm = document.getElementById('chat-form');
+            const chatInput = document.getElementById('chat-input');
+            const toastEl = document.getElementById('toast');
+
+            function escapeHtml(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            let toastTimer = null;
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2800);
+            }
+
+            function broadcast(payload) {
+                if (!channel) return;
+                try {
+                    channel.postMessage(payload);
+                } catch (err) {
+                    console.warn('Broadcast failed:', err);
+                }
+            }
+
+            // Presence & Status UI
+            function updatePresenceCounts() {
+                const now = Date.now();
+                for (const [id, info] of peerLastSeen.entries()) {
+                    if (now - info.ts > 6000) peerLastSeen.delete(id);
+                }
+                const total = Math.max(1, peerLastSeen.size + 1);
+                guestCountLabel.textContent = String(total);
+            }
+
+            function renderAirStatus() {
+                const live = isAdminLive || remoteAdminLive;
+                if (live) {
+                    headerAirBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40';
+                    headerAirDot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500 animate-ping';
+                    headerAirText.textContent = 'ADMIN LIVE';
+
+                    stageStatusDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0';
+                    stageStatusText.textContent = 'ADMIN LIVE';
+                    stageSubtext.textContent = isAdminLive
+                        ? 'Your microphone is broadcasting to all guests'
+                        : 'Admin is speaking live right now';
+                    waveformOverlay.classList.add('hidden');
+                } else {
+                    headerAirBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700';
+                    headerAirDot.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
+                    headerAirText.textContent = 'WAITING FOR ADMIN';
+
+                    stageStatusDot.className = 'w-3 h-3 rounded-full bg-slate-600 shrink-0';
+                    stageStatusText.textContent = 'WAITING FOR ADMIN';
+                    stageSubtext.textContent = isAdmin
+                        ? 'Click "Start Mic / Talk" to broadcast immediately'
+                        : 'Connected as Guest • Audio plays automatically as soon as Admin talks';
+                    waveformOverlay.classList.remove('hidden');
+                }
+            }
+
+            // Canvas & Level Meter
+            function resizeCanvas() {
+                const parent = waveformCanvas.parentElement;
+                if (!parent) return;
+                const dpr = window.devicePixelRatio || 1;
+                waveformCanvas.width = parent.clientWidth * dpr;
+                waveformCanvas.height = parent.clientHeight * dpr;
+            }
+
+            function drawMeterLoop() {
+                levelRafId = requestAnimationFrame(drawMeterLoop);
+                const w = waveformCanvas.width;
+                const h = waveformCanvas.height;
+                canvasCtx.clearRect(0, 0, w, h);
+
+                let sourceData = null;
+                let peak = 0;
+
+                if (isAdminLive && adminAnalyser) {
+                    sourceData = new Uint8Array(adminAnalyser.frequencyBinCount);
+                    adminAnalyser.getByteTimeDomainData(sourceData);
+                } else if (remoteAdminLive) {
+                    sourceData = listenerWaveData;
+                }
+
+                if (sourceData) {
+                    const bars = 44;
+                    const step = Math.max(1, Math.floor(sourceData.length / bars));
+                    const barW = (w / bars) * 0.58;
+                    const gap = (w / bars) * 0.42;
+
+                    for (let i = 0; i < bars; i++) {
+                        const v = sourceData[i * step] || 128;
+                        const amp = Math.abs(v - 128) / 128;
+                        if (amp > peak) peak = amp;
+                        const bh = Math.max(4, amp * h * 1.6);
+                        const x = i * (barW + gap) + gap / 2;
+                        const y = (h - bh) / 2;
+
+                        canvasCtx.fillStyle = isAdminLive ? '#fb7185' : '#34d399';
+                        canvasCtx.beginPath();
+                        canvasCtx.roundRect(x, y, barW, Math.min(h - 4, bh), 4);
+                        canvasCtx.fill();
+                    }
+                    currentLevel = Math.min(100, Math.round(peak * 220));
+                } else {
+                    canvasCtx.strokeStyle = 'rgba(71, 85, 105, 0.35)';
+                    canvasCtx.lineWidth = 2;
+                    canvasCtx.beginPath();
+                    canvasCtx.moveTo(0, h / 2);
+                    canvasCtx.lineTo(w, h / 2);
+                    canvasCtx.stroke();
+                    currentLevel = Math.max(0, currentLevel - 6);
+                }
+
+                levelMeterBar.style.width = `${currentLevel}%`;
+            }
+
+            // Admin Auth Popover
+            function setAdminRole(active) {
+                isAdmin = active;
+                if (active) {
+                    adminLoginBtn.classList.add('hidden');
+                    adminSessionControls.classList.remove('hidden');
+                    adminSessionControls.classList.add('flex');
+                    adminMicBtn.classList.remove('hidden');
+                    adminMicBtn.classList.add('inline-flex');
+                    listenerToggleBtn.classList.add('hidden');
+                    adminLoginPopover.classList.add('hidden');
+                } else {
+                    if (isAdminLive) stopAdminMic();
+                    adminLoginBtn.classList.remove('hidden');
+                    adminSessionControls.classList.add('hidden');
+                    adminSessionControls.classList.remove('flex');
+                    adminMicBtn.classList.add('hidden');
+                    adminMicBtn.classList.remove('inline-flex');
+                    listenerToggleBtn.classList.remove('hidden');
+                }
+                renderAirStatus();
+                broadcast({ type: 'presence', id: guestId, role: isAdmin ? 'admin' : 'guest', isLive: isAdminLive });
+            }
+
+            adminLoginBtn.addEventListener('click', () => {
+                adminLoginError.classList.add('hidden');
+                adminPasswordInput.value = '';
+                adminLoginPopover.classList.toggle('hidden');
+                adminPasswordInput.focus();
+            });
+            closePopoverBtn.addEventListener('click', () => adminLoginPopover.classList.add('hidden'));
+
+            adminPasswordForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (adminPasswordInput.value === 'admin') {
+                    setAdminRole(true);
+                    showToast('Logged in as Admin');
+                } else {
+                    adminLoginError.classList.remove('hidden');
+                }
+            });
+
+            adminLogoutBtn.addEventListener('click', () => {
+                setAdminRole(false);
+                showToast('Logged out to Guest');
+            });
+
+            // Admin MediaRecorder Streaming (180ms timeslices)
+            async function startAdminMic() {
+                try {
+                    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+                    adminAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const src = adminAudioCtx.createMediaStreamSource(micStream);
+                    adminAnalyser = adminAudioCtx.createAnalyser();
+                    adminAnalyser.fftSize = 256;
+                    src.connect(adminAnalyser);
+
+                    const mimeCandidates = [
+                        'audio/webm;codecs=opus',
+                        'audio/webm',
+                        'audio/ogg;codecs=opus',
+                        'audio/mp4'
+                    ];
+                    const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+                    mediaRecorder = mimeType
+                        ? new MediaRecorder(micStream, { mimeType })
+                        : new MediaRecorder(micStream);
+
+                    mediaRecorder.ondataavailable = async (event) => {
+                        if (!isAdminLive || !event.data || event.data.size === 0) return;
+                        const buffer = await event.data.arrayBuffer();
+                        broadcast({
+                            type: 'audio_chunk',
+                            senderId: guestId,
+                            mimeType: mediaRecorder.mimeType || 'audio/webm',
+                            buffer: buffer
+                        });
+                    };
+
+                    isAdminLive = true;
+                    mediaRecorder.start(180);
+
+                    adminMicBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-semibold text-sm bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/30 transition';
+                    adminMicLabel.textContent = 'Stop Mic';
+                    micIconOff.classList.add('hidden');
+                    micIconOn.classList.remove('hidden');
+
+                    broadcast({ type: 'admin_live', senderId: guestId, isLive: true });
+                    renderAirStatus();
+                    showToast('Admin Mic is LIVE');
+                } catch (err) {
+                    console.error('Mic error:', err);
+                    showToast('Could not access microphone.');
+                }
+            }
+
+            function stopAdminMic() {
+                isAdminLive = false;
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    try { mediaRecorder.stop(); } catch (_) {}
+                }
+                mediaRecorder = null;
+
+                if (micStream) {
+                    micStream.getTracks().forEach(t => t.stop());
+                    micStream = null;
+                }
+                if (adminAudioCtx) {
+                    adminAudioCtx.close().catch(() => {});
+                    adminAudioCtx = null;
+                    adminAnalyser = null;
+                }
+
+                adminMicBtn.className = 'inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25 transition';
+                adminMicLabel.textContent = 'Start Mic / Talk';
+                micIconOff.classList.remove('hidden');
+                micIconOn.classList.add('hidden');
+
+                broadcast({ type: 'admin_live', senderId: guestId, isLive: false });
+                renderAirStatus();
+            }
+
+            adminMicBtn.addEventListener('click', () => {
+                if (isAdminLive) stopAdminMic();
+                else startAdminMic();
+            });
+
+            // Guest Audio Playback (Web Audio API queue + HTMLAudio fallback)
+            async function ensurePlaybackContext() {
+                if (!playbackCtx) {
+                    playbackCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (playbackCtx.state === 'suspended') {
+                    try {
+                        await playbackCtx.resume();
+                        autoplayBanner.classList.add('hidden');
+                    } catch (_) {
+                        autoplayBanner.classList.remove('hidden');
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            enableAudioBtn.addEventListener('click', async () => {
+                isGuestMuted = false;
+                listenerToggleLabel.textContent = 'Audio On';
+                const ok = await ensurePlaybackContext();
+                if (ok) {
+                    autoplayBanner.classList.add('hidden');
+                    showToast('Audio enabled');
+                }
+            });
+
+            listenerToggleBtn.addEventListener('click', async () => {
+                isGuestMuted = !isGuestMuted;
+                listenerToggleLabel.textContent = isGuestMuted ? 'Muted' : 'Audio On';
+                if (!isGuestMuted) {
+                    await ensurePlaybackContext();
+                }
+            });
+
+            function playFallbackBlob(buffer, mimeType) {
+                try {
+                    const blob = new Blob([buffer], { type: mimeType || 'audio/webm' });
+                    const url = URL.createObjectURL(blob);
+                    if (currentAudioEl) {
+                        currentAudioEl.pause();
+                        URL.revokeObjectURL(currentAudioEl.src);
+                    }
+                    const audio = new Audio(url);
+                    currentAudioEl = audio;
+                    audio.play().catch(() => autoplayBanner.classList.remove('hidden'));
+                } catch (_) {}
+            }
+
+            function enqueueIncomingAudio(buffer, mimeType) {
+                remoteAdminLive = true;
+                clearTimeout(remoteAdminTimer);
+                remoteAdminTimer = setTimeout(() => {
+                    remoteAdminLive = false;
+                    renderAirStatus();
+                }, 900);
+                renderAirStatus();
+
+                // Update visual waveform bars immediately
+                const view = new Uint8Array(buffer);
+                for (let i = 0; i < listenerWaveData.length; i++) {
+                    listenerWaveData[i] = view[i % Math.max(1, view.length)] || 128;
+                }
+
+                if (isGuestMuted) return;
+
+                playbackQueue = playbackQueue.then(async () => {
+                    const ready = await ensurePlaybackContext();
+                    if (!ready) return;
+
+                    const copy = buffer.slice(0);
+                    try {
+                        const audioBuffer = await playbackCtx.decodeAudioData(copy);
+                        const src = playbackCtx.createBufferSource();
+                        src.buffer = audioBuffer;
+                        src.connect(playbackCtx.destination);
+
+                        const now = playbackCtx.currentTime;
+                        if (nextChunkTime < now + 0.02) nextChunkTime = now + 0.02;
+                        src.start(nextChunkTime);
+                        nextChunkTime += audioBuffer.duration;
+                    } catch (_) {
+                        // Graceful fallback for browsers that cannot decode fragmented chunks
+                        playFallbackBlob(buffer, mimeType);
+                    }
+                });
+            }
+
+            // Chat
+            function appendChat(sender, text, isAdminMsg) {
+                const row = document.createElement('div');
+                row.className = 'flex items-baseline gap-2 text-xs sm:text-sm';
+                row.innerHTML = `
+                    <span class="font-semibold ${isAdminMsg ? 'text-amber-300' : 'text-indigo-300'} shrink-0">${escapeHtml(sender)}:</span>
+                    <span class="text-slate-200 break-words">${escapeHtml(text)}</span>
+                `;
+                chatInner.appendChild(row);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            chatForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = chatInput.value.trim();
+                if (!text) return;
+                const label = isAdmin ? 'Admin' : 'Guest';
+                appendChat(label, text, isAdmin);
+                broadcast({ type: 'chat', sender: label, text, isAdmin });
+                chatInput.value = '';
+            });
+
+            // BroadcastChannel Listener
+            if (channel) {
+                channel.onmessage = (event) => {
+                    const data = event.data;
+                    if (!data || data.senderId === guestId) return;
+
+                    switch (data.type) {
+                        case 'presence':
+                            peerLastSeen.set(data.id, { role: data.role, isLive: data.isLive, ts: Date.now() });
+                            if (data.role === 'admin') {
+                                remoteAdminLive = Boolean(data.isLive);
+                                renderAirStatus();
+                            }
+                            updatePresenceCounts();
+                            break;
+
+                        case 'admin_live':
+                            remoteAdminLive = Boolean(data.isLive);
+                            if (remoteAdminLive && !isGuestMuted) {
+                                ensurePlaybackContext();
+                            }
+                            renderAirStatus();
+                            break;
+
+                        case 'audio_chunk':
+                            if (!isAdmin) {
+                                enqueueIncomingAudio(data.buffer, data.mimeType);
+                            }
+                            break;
+
+                        case 'chat':
+                            appendChat(data.sender, data.text, Boolean(data.isAdmin));
+                            break;
+                    }
+                };
+            }
+
+            // Presence Heartbeat
+            setInterval(() => {
+                updatePresenceCounts();
+                broadcast({ type: 'presence', id: guestId, role: isAdmin ? 'admin' : 'guest', isLive: isAdminLive });
+            }, 2500);
+
+            // Init
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('beforeunload', () => {
+                if (isAdminLive) stopAdminMic();
+                if (levelRafId) cancelAnimationFrame(levelRafId);
+            });
+
+            resizeCanvas();
+            drawMeterLoop();
+            renderAirStatus();
+            updatePresenceCounts();
+            broadcast({ type: 'presence', id: guestId, role: 'guest', isLive: false });
+            ensurePlaybackContext();
+        })();
+    </script>
+</body>
+</html>
