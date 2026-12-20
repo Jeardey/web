@@ -34,6 +34,7 @@ function wsClient(t, address) {
   t.after(() => socket.terminate());
   return {
     socket, send: value => socket.send(Buffer.isBuffer(value) ? value : JSON.stringify(value)),
+    clear: () => { queued.length = 0; },
     take(predicate) {
       const i = queued.findIndex(predicate);
       if (i !== -1) return Promise.resolve(queued.splice(i, 1)[0]);
@@ -67,6 +68,7 @@ test('LiveVoice shares one room between separate relay processes', {timeout: 300
   assert.deepEqual(await b.take(Buffer.isBuffer), pcm);
   const late = wsClient(t, second);
   await late.take(v=>v.type==='state' && v.live && v.guests===2);
+  b.clear();
   a.socket.close();
   await b.take(v=>v.type==='state' && !v.live);
   b.send({type:'login',password:secret});
