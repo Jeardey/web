@@ -1,34 +1,18 @@
-$url = 'https://web-roan-six-28.vercel.app/%D0%BC%D0%B8%D1%81%D1%82%D0%B5%D1%80%20%D0%BA%D0%BE%D1%80%D0%BE%D1%87%D0%B5.mp3'
 $out = Join-Path $env:TEMP 'mister-koroche.mp3'
+$wmp = New-Object -ComObject WMPlayer.OCX
+$wmp.URL = $out
+$wmp.controls.play()
 
-Write-Host "Downloading MP3..."
-Invoke-WebRequest -Uri $url -OutFile $out -UseBasicParsing
-
-$file = Get-Item $out -ErrorAction Stop
-Write-Host "Downloaded $($file.Length) bytes to $out"
-
-Add-Type -AssemblyName PresentationCore
-$player = New-Object System.Windows.Media.MediaPlayer
-$player.Open([Uri]$out)
-$player.Play()
-
-$timeout = 100 # 10 seconds (100 * 100ms)
-$count = 0
-while (-not $player.NaturalDuration.HasTimeSpan -and $count -lt $timeout) {
+# Wait until playback actually starts (playState 3 = Playing)
+$timeout = 50
+while ($wmp.playState -ne 3 -and $timeout -gt 0) {
     Start-Sleep -Milliseconds 100
-    $count++
+    $timeout--
 }
 
-if (-not $player.NaturalDuration.HasTimeSpan) {
-    Write-Warning "Timed out waiting for MediaPlayer to load the file."
-    $player.Close()
-    return
+# Wait until playback finishes (playState 1 = Stopped, 8 = MediaEnded)
+while ($wmp.playState -eq 3 -or $wmp.playState -eq 6 -or $wmp.playState -eq 9) {
+    Start-Sleep -Milliseconds 200
 }
 
-$ms = [int]$player.NaturalDuration.TimeSpan.TotalMilliseconds + 500
-Write-Host "Playing for $ms ms..."
-Start-Sleep -Milliseconds $ms
-
-$player.Stop()
-$player.Close()
-Write-Host "Done."
+$wmp.close()
