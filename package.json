@@ -1,6 +1,11 @@
 {
   "dependencies": {
     "ytdl-core": "^4.11.0",
-    "cors": "^2.8.5"
+    "cors": "^2.8.5",
+    "ioredis": "^5.8.2",
+    "ws": "^8.18.3"
+  },
+  "scripts": {
+    "test:livevoice": "node --test cool/relay-test.mjs"
   }
 }

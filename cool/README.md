@@ -1,44 +1,46 @@
 # LiveVoice Room
 
-The static website stays on jeardey.me. A Cloudflare Worker and one Durable Object
-relay live audio, presence and chat between browsers. No chat history or audio is
-stored by the room. One admin can broadcast and anyone on the site can listen and
-chat. Guests never grant microphone permission. They may need to tap Enable Audio.
+The site and its WebSocket endpoint (`/api/livevoice`) run on the same Vercel
+project. Redis coordinates presence, the single admin, audio and chat across
+Vercel Function instances. Audio and chat use transient Redis Pub/Sub, not a
+stored history. Anybody on the page can listen and chat. Only the admin ever
+grants microphone permission.
 
-## Deploy the relay
+## Configure production
 
-1. From this repository's root, run `npx wrangler login` if needed.
-2. Run `npx wrangler secret put ROOM_ADMIN_PASSWORD --config cool/relay/wrangler.toml`.
-   Confirm creation of the Worker if Wrangler asks. Paste a **new, random password
-   at least 32 characters long** into Wrangler's secret prompt. Never commit it.
-3. Run `npx wrangler deploy --config cool/relay/wrangler.toml`. Once it prints the
-   Worker URL, put its `wss://…/room` URL in `cool/room-config.js` and deploy the
-   frontend normally. Production allows `https://jeardey.me` and
-   `https://www.jeardey.me`. Add exact origins to `ROOM_ORIGINS` for other
-   trusted deployments; avoid wildcard origins.
-4. Open the public page on two devices. Sign in and start the mic on one; enable
-   audio on the other. Check audio, chat in both directions, and stop/logout.
+1. Ensure **Fluid compute** is enabled in the existing Vercel project. Connect
+   a Redis instance that supports TLS Redis connections, Pub/Sub, and Lua
+   scripts. Choose a region near the Vercel Function. Redis REST URLs or tokens
+   alone will not work. Check your provider's quotas and costs.
+2. Add **server-only** project environment variables to Production:
+   - `LIVEVOICE_REDIS_URL` — the provider's private `rediss://…` connection URL.
+   - `ROOM_ADMIN_PASSWORD` — a new, random password of at least 32 characters.
+   - Optional `LIVEVOICE_ORIGINS` — comma-separated trusted HTTPS origins. The
+     defaults cover both jeardey.me domains and the project's Vercel URL.
+   Never commit these credentials or add a public environment prefix.
+3. Deploy or redeploy. Open `/cool` and check for **Waiting for admin**. Then
+   test login, audio, guest counts and chat from a second browser or device.
+   Guests may need to tap **Enable Audio**. Mic audio is public while live.
 
-A disconnected admin must log in again and explicitly restart their mic.
-Room caps: 60 connections overall, 8 per source IP, and one chat message per 1.5
-seconds per connection. Audio is 24 kHz mono PCM (48 KB/s per listener), so
-treat this as a small-room deployment, not a large streaming service. Review
-Cloudflare quotas for the account before an event. Anyone with the page can hear
-the broadcast, so do not use it to share private audio.
+The room is limited to 60 connections overall and eight per source IP. The
+audio relay publishes ten messages/second while live and serves roughly 48 KB/s
+per listener. This is for small broadcasts, not a public streaming platform.
+When Vercel ends an invocation (up to five minutes for this function), guests
+reconnect automatically. The admin has to log in and explicitly restart the mic.
 
-## Local development
+## Test locally
 
-Serve the repository root at `http://127.0.0.1:8000` and leave the relay URL in
-`room-config.js` blank. Put a **test-only** `ROOM_ADMIN_PASSWORD` in the ignored
-`cool/relay/.dev.vars`, then run:
+Run `npm ci` and start a local Redis 7+ server. Then `npm run test:livevoice`
+will start two separate relay processes against it and check cross-instance
+presence, login, chat, audio transfer, late joins, and disconnect cleanup.
+Use `LIVEVOICE_TEST_REDIS_URL` only with a dedicated test database if not using
+the default local Redis. Test the actual page with `vercel dev` and local
+environment variables; allow its exact localhost origin in `LIVEVOICE_ORIGINS`.
 
-```sh
-npx wrangler dev --config cool/relay/wrangler.toml --ip 127.0.0.1 --port 8787 --var ROOM_ORIGINS:http://127.0.0.1:8000
-```
-
-Open `http://127.0.0.1:8000/cool/` in separate browser contexts. Keep the local
-relay bound to loopback. To regenerate the checked-in CSS after changing markup:
-
+To regenerate the CSS after changing markup:
 ```sh
 npx tailwindcss@3.4.17 --input cool/tailwind.css --output cool/room.css --content "cool/index.html,cool/room.js" --minify
 ```
+
+The previous optional Cloudflare Worker is still in `cool/relay/`; the Vercel
+route does not use it.
