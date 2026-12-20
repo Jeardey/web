@@ -149,7 +149,7 @@
         return;
       }
       mic = stream;
-      await ac.audioWorklet.addModule('./mic-worklet.js');
+      await ac.audioWorklet.addModule('/cool/mic-worklet.js');
       if (attempt !== generation) return;
       if (!admin || !connected()) throw new Error('Room disconnected');
       const node = captureNode = new AudioWorkletNode(ac, 'livevoice-mic', {
