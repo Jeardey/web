@@ -116,67 +116,37 @@ function erect() {
 function nightmare() {
   const stage = byId('dark');
   const audio = byId('audio');
-  const button = byId('enter');
   audio.volume = 0.67;
-  let clock, context, drawing, completed = false;
-  function finish() {
-    if (completed) return;
-    completed = true;
+  let ready = false;
+
+  function removeGestureListeners() {
+    window.removeEventListener('pointerup', start);
+    window.removeEventListener('keydown', onKey);
+  }
+
+  function start() {
+    if (!ready || audio.ended || !audio.paused) return;
+    // A fresh tab may block audible autoplay until a real click, tap, or key press.
+    // Retry directly inside that gesture, without a visible control.
+    audio.play().catch(() => {});
+  }
+
+  function onKey(event) {
+    if (!event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) start();
+  }
+
+  window.addEventListener('pointerup', start, { passive: true });
+  window.addEventListener('keydown', onKey);
+  audio.addEventListener('playing', removeGestureListeners, { once: true });
+  audio.addEventListener('ended', () => {
     stage.classList.add('ended');
     window.close();
-  }
-  function show() {
-    button.hidden = true;
-    clearTimeout(clock);
-    clock = setTimeout(() => {
-      if (drawing) {
-        try {
-          const source = context.createBufferSource(), gain = context.createGain();
-          source.buffer = drawing;
-          gain.gain.value = 0.67;
-          source.connect(gain).connect(context.destination);
-          source.onended = finish;
-          source.start();
-          return;
-        } catch { /* try the media fallback */ }
-      }
-      audio.play().catch(() => { button.hidden = false; });
-    }, 2000);
-  }
-  audio.addEventListener('ended', finish, { once: true });
-  show();
-  button.addEventListener('click', async () => {
-    if (completed) return;
-    button.hidden = true;
-    clearTimeout(clock);
-    const AudioEngine = window.AudioContext || window.webkitAudioContext;
-    if (AudioEngine) {
-      try {
-        context ??= new AudioEngine();
-        await context.resume();
-        if (!drawing) {
-          const reply = await fetch(audio.currentSrc || audio.src);
-          if (!reply.ok) throw new Error('Audio unavailable');
-          drawing = await context.decodeAudioData(await reply.arrayBuffer());
-        }
-      } catch { drawing = null; }
-    }
-    if (!drawing) {
-      try {
-        const old = audio.muted;
-        audio.muted = true;
-        await audio.play();
-        audio.pause();
-        audio.currentTime = 0;
-        audio.muted = old;
-      } catch {
-        audio.muted = false;
-        button.hidden = false;
-        return;
-      }
-    }
-    show();
-  });
+  }, { once: true });
+
+  window.setTimeout(() => {
+    ready = true;
+    start();
+  }, 2000);
 }
 
 ({ hard, erect, nightmare })[mode]?.();
