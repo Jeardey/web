@@ -6,6 +6,21 @@ const byId = (id) => document.getElementById(id);
 function hard() {
   const svg = byId('yard');
   const idle = byId('idle');
+  const shout = byId('shot-audio');
+  let lastPitch = -1;
+  const pitches = [0.80, 0.94, 1.06, 1.23];
+  function playScream() {
+    if (!shout) return;
+    let pitch = Math.floor(Math.random() * (pitches.length - (lastPitch < 0 ? 0 : 1)));
+    if (lastPitch >= 0 && pitch >= lastPitch) pitch++;
+    lastPitch = pitch;
+    shout.volume = 0.65;
+    shout.preservesPitch = false;
+    shout.webkitPreservesPitch = false;
+    shout.playbackRate = pitches[pitch];
+    shout.currentTime = 0;
+    shout.play().catch(() => {});
+  }
   const blast = byId('blast');
   const aim = byId('aim');
   const targets = [...svg.querySelectorAll('.target')];
@@ -34,6 +49,7 @@ function hard() {
     byId('impact').setAttribute('cx', x);
     byId('impact').setAttribute('cy', y);
     blast.setAttribute('visibility', 'visible');
+    playScream();
     window.setTimeout(() => {
       const [labelX, labelY] = center(target);
       target.classList.add('broken');
@@ -116,6 +132,7 @@ function erect() {
 function nightmare() {
   const stage = byId('dark');
   const audio = byId('audio');
+  const hint = byId('warning');
   audio.volume = 0.67;
   let ready = false;
 
@@ -127,8 +144,10 @@ function nightmare() {
   function start() {
     if (!ready || audio.ended || !audio.paused) return;
     // A fresh tab may block audible autoplay until a real click, tap, or key press.
-    // Retry directly inside that gesture, without a visible control.
-    audio.play().catch(() => {});
+    // Retry directly inside the gesture if the automatic attempt was blocked.
+    audio.play().catch((error) => {
+      if (hint && audio.paused && error.name === 'NotAllowedError') hint.hidden = false;
+    });
   }
 
   function onKey(event) {
@@ -137,7 +156,10 @@ function nightmare() {
 
   window.addEventListener('pointerup', start, { passive: true });
   window.addEventListener('keydown', onKey);
-  audio.addEventListener('playing', removeGestureListeners, { once: true });
+  audio.addEventListener('playing', () => {
+    if (hint) hint.hidden = true;
+    removeGestureListeners();
+  }, { once: true });
   audio.addEventListener('ended', () => {
     stage.classList.add('ended');
     window.close();
