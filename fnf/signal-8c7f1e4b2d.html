@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru" data-mode="hard">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#000000">
+  <title>Сигнал</title>
+  <link rel="stylesheet" href="./signal.css">
+  <script src="./signal.js" defer></script>
+</head>
+<body>
+  <main id="stage" aria-label="Двор">
+    <svg id="yard" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-label="Двор с несколькими зданиями">
+      <defs>
+        <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+          <rect width="48" height="48" fill="#130017"/>
+          <path d="M0 0h24v24H0zM24 24h24v24H24z" fill="#43013d"/>
+        </pattern>
+        <filter id="error-edge" x="-15%" y="-20%" width="130%" height="140%"><feDropShadow dx="3" dy="4" stdDeviation="3" flood-color="#080004" flood-opacity=".95"/></filter>
+      </defs>
+      <image href="./media/yard.webp" width="1672" height="941"/>
+      <g id="targets">
+        <path class="target" data-name="Левое здание" data-error="195 355" tabindex="0" role="button" aria-label="Левое здание" d="M0 90L105 70L390 217L383 559L0 575Z"/>
+        <path class="target" data-name="Среднее здание" data-error="563 516" tabindex="0" role="button" aria-label="Среднее здание" d="M389 452L749 448L752 559L383 559Z"/>
+        <path class="target" data-name="Дальнее здание" data-error="1012 511" tabindex="0" role="button" aria-label="Дальнее здание" d="M750 428L1280 424L1277 533L1315 563L752 559Z"/>
+        <path class="target" data-name="Правая стена" data-error="1474 529" tabindex="0" role="button" aria-label="Правая стена" d="M1278 484L1672 416L1672 583L1320 566L1278 535Z"/>
+      </g>
+      <g id="errors" pointer-events="none"></g>
+      <g id="hard-actor" transform="translate(602 454)" pointer-events="none">
+        <image id="normal" href="./media/portrait.webp" width="458" height="488"/>
+        <image id="mutated" href="./media/echo.webp" width="475" height="488"/>
+      </g>
+      <g id="aim" pointer-events="none" visibility="hidden"><circle r="19"/><path d="M-30 0H-11M11 0H30M0-30V-11M0 11V30"/><circle r="2" fill="currentColor"/></g>
+      <g id="blast" pointer-events="none" visibility="hidden">
+        <g class="halo"><path/><path/></g>
+        <g class="core"><path/><path/></g>
+        <circle id="impact" r="13" fill="#fff5ec" stroke="#fd201d" stroke-width="8"/>
+      </g>
+    </svg>
+    <p id="idle" role="status" hidden>нажми куда-то, что произойдет?</p>
+  </main>
+</body>
+</html>
