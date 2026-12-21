@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#000000">
   <title>Сигнал</title>
-  <link rel="stylesheet" href="./signal.css">
-  <script src="./signal.js" defer></script>
+  <link rel="stylesheet" href="./signal.css?v=2">
+  <script src="./signal.js?v=2" defer></script>
 </head>
 <body>
   <main id="stage" aria-label="Двор">
@@ -27,10 +27,14 @@
         <path class="target" data-name="Правая стена" data-error="1474 529" tabindex="0" role="button" aria-label="Правая стена" d="M1278 484L1672 416L1672 583L1320 566L1278 535Z"/>
       </g>
       <g id="errors" pointer-events="none"></g>
-      <g id="hard-actor" transform="translate(602 454)" pointer-events="none">
-        <image id="normal" href="./media/portrait.webp" width="458" height="488"/>
-        <image id="mutated" href="./media/echo.webp" width="475" height="488"/>
-      </g>
+      <svg id="hard-actor" x="661" y="406" width="350" height="535" viewBox="115 21 333 457" preserveAspectRatio="xMidYMax meet" pointer-events="none">
+        <defs>
+          <clipPath id="hard-normal-cut"><path d="M103 453Q131 412 157 390Q169 378 182 354Q187 342 208 334L213 306Q190 299 183 278Q174 256 179 235Q182 219 197 218L202 218Q204 171 223 134Q243 101 282 80Q312 64 341 72Q375 74 395 103Q416 128 413 164L412 215Q426 239 420 268Q413 310 387 340Q385 367 397 395L394 424Q377 440 349 456Q312 474 272 480H201Q145 473 103 453Z"/></clipPath>
+          <clipPath id="hard-echo-cut"><path d="M165 445Q157 407 163 375Q170 351 198 331L222 314Q221 298 213 282Q208 266 204 243Q194 239 191 219L184 203Q183 190 190 187L196 193Q190 174 189 154Q187 130 195 103Q202 71 224 46Q253 22 291 20Q323 15 351 29Q396 46 409 79Q418 107 411 140L407 176Q414 176 414 186Q412 211 404 228L397 244Q394 271 382 288Q402 285 427 299L439 321Q449 336 451 350Q443 379 419 411Q395 438 360 456Q326 475 279 480Q225 480 185 472Z"/></clipPath>
+        </defs>
+        <image id="normal" href="./media/portrait-photo.webp" width="480" height="480" clip-path="url(#hard-normal-cut)"/>
+        <image id="mutated" href="./media/echo-photo.webp" width="480" height="480" clip-path="url(#hard-echo-cut)"/>
+      </svg>
       <g id="aim" pointer-events="none" visibility="hidden"><circle r="19"/><path d="M-30 0H-11M11 0H30M0-30V-11M0 11V30"/><circle r="2" fill="currentColor"/></g>
       <g id="blast" pointer-events="none" visibility="hidden">
         <g class="halo"><path/><path/></g>

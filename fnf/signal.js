@@ -26,7 +26,7 @@ function hard() {
     firing = true;
     aim.setAttribute('visibility', 'hidden');
     resetIdle();
-    const eyes = svg.classList.contains('changed') ? [[794, 634], [888, 634]] : [[808, 629], [909, 634]];
+    const eyes = svg.classList.contains('changed') ? [[802, 662], [907, 659]] : [[815, 652], [910, 656]];
     blast.querySelectorAll('path').forEach((path, i) => {
       const [ex, ey] = eyes[i % 2];
       path.setAttribute('d', `M${ex} ${ey}L${x} ${y}`);
@@ -92,19 +92,18 @@ function erect() {
     audio.play().then(() => { button.hidden = true; }, () => { button.hidden = false; });
   }
   button.addEventListener('click', play);
-  const eyes = [...document.querySelectorAll('.eye')];
-  const centerEyes = () => eyes.forEach((eye) => {
-    eye.style.setProperty('--x', '0');
-    eye.style.setProperty('--y', '0');
-  });
+  const portrait = document.querySelector('.actor-photo');
+  const eyes = [...portrait.querySelectorAll('.photo-eye')];
+  const centerEyes = () => eyes.forEach((eye) => eye.firstElementChild.removeAttribute('transform'));
   function follow({ clientX, clientY }) {
+    const matrix = portrait.getScreenCTM();
+    if (!matrix) return;
+    const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
     for (const eye of eyes) {
-      const bounds = eye.getBoundingClientRect();
-      const dx = clientX - (bounds.left + bounds.width / 2);
-      const dy = clientY - (bounds.top + bounds.height / 2);
-      const divisor = Math.max(100, Math.hypot(dx, dy));
-      eye.style.setProperty('--x', dx / divisor * bounds.width * .25 + 'px');
-      eye.style.setProperty('--y', dy / divisor * bounds.height * .25 + 'px');
+      const dx = point.x - Number(eye.dataset.x);
+      const dy = point.y - Number(eye.dataset.y);
+      const divisor = Math.max(70, Math.hypot(dx, dy));
+      eye.firstElementChild.setAttribute('transform', `translate(${dx / divisor * 7} ${dy / divisor * 3.2})`);
     }
   }
   window.addEventListener('pointermove', follow, { passive: true });

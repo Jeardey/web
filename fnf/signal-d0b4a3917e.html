@@ -6,14 +6,38 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#000000">
   <title>Сигнал</title>
-  <link rel="stylesheet" href="./signal.css">
-  <script src="./signal.js" defer></script>
+  <link rel="stylesheet" href="./signal.css?v=2">
+  <script src="./signal.js?v=2" defer></script>
 </head>
 <body>
   <main id="dark" aria-label="Тёмная комната">
     <div class="face" aria-hidden="true">
-      <img src="./media/echo.webp" alt="" width="768" height="768">
-      <span class="eye left"><i></i></span><span class="eye right"><i></i></span>
+      <svg class="actor-photo" viewBox="149 12 312 456" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="photo-cut"><path d="M165 445Q157 407 163 375Q170 351 198 331L222 314Q221 298 213 282Q208 266 204 243Q194 239 191 219L184 203Q183 190 190 187L196 193Q190 174 189 154Q187 130 195 103Q202 71 224 46Q253 22 291 20Q323 15 351 29Q396 46 409 79Q418 107 411 140L407 176Q414 176 414 186Q412 211 404 228L397 244Q394 271 382 288Q402 285 427 299L439 321Q449 336 451 350Q443 379 419 411Q395 438 360 456Q326 475 279 480Q225 480 185 472Z"/></clipPath>
+            <radialGradient id="fade-left">
+              <stop offset="60%" stop-color="white"/><stop offset="100%" stop-color="black"/>
+            </radialGradient>
+            <mask id="eye-left" maskUnits="userSpaceOnUse" x="232" y="205" width="34" height="16">
+              <ellipse cx="249" cy="213" rx="16" ry="7" fill="url(#fade-left)"/>
+            </mask>
+            <radialGradient id="fade-right">
+              <stop offset="60%" stop-color="white"/><stop offset="100%" stop-color="black"/>
+            </radialGradient>
+            <mask id="eye-right" maskUnits="userSpaceOnUse" x="332" y="202" width="34" height="16">
+              <ellipse cx="349" cy="210" rx="16" ry="7" fill="url(#fade-right)"/>
+            </mask>
+        </defs>
+        <g clip-path="url(#photo-cut)">
+          <image href="./media/echo-photo.webp" width="480" height="480"/>
+          <g class="photo-eye" mask="url(#eye-left)" data-x="249" data-y="213">
+            <image href="./media/echo-photo.webp" width="480" height="480"/>
+          </g>
+          <g class="photo-eye" mask="url(#eye-right)" data-x="349" data-y="210">
+            <image href="./media/echo-photo.webp" width="480" height="480"/>
+          </g>
+        </g>
+      </svg>
     </div>
     <p id="warning">ты заходишь слишком далеко...</p>
     <button id="sound" type="button" hidden>Включить звук</button>
