@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru" data-ending="silent">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#000000">
+<title>...</title>
+<link rel="preload" href="./media/echo-photo.webp" as="image">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#000;color:#e5e5e5;overflow:hidden}
+body{font:400 18px/1.5 "Courier New",monospace;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;display:grid;place-items:center;isolation:isolate;overflow:hidden}
+#prompt{border:0;background:transparent;color:inherit;font:inherit;padding:2rem;text-align:center;cursor:pointer;max-width:100%;letter-spacing:.04em}
+#prompt:focus-visible{outline:1px solid #888;outline-offset:-10px}
+#scene{position:absolute;inset:0;padding:1rem max(1rem,env(safe-area-inset-right));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,2vh,20px)}
+[hidden]{display:none!important}
+#portrait{position:relative;display:grid;place-items:center;width:min(78vw,330px);height:min(68vh,468px);flex-shrink:0;transform-origin:center}
+.actor{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ghost{visibility:hidden;opacity:.5;pointer-events:none}
+#scene.speaking{justify-content:center}
+#scene.speaking #portrait{height:min(42vh,310px);width:min(60vw,240px)}
+#message{width:min(92vw,850px);max-height:38vh;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap;text-align:left;color:#dedede;font-size:clamp(15px,2.4vw,20px);line-height:1.55;scrollbar-width:none;min-height:1.5em;margin:0}
+#message::-webkit-scrollbar{display:none}
+#message.typing::after{content:"▌";color:#999;opacity:.9;margin-left:2px}
+#corrupt{color:#ff292d;font-weight:700;text-shadow:2px 2px 0 #000,-2px -1px 0 #000,0 0 10px #000;display:inline-block}
+.corruption .ghost{visibility:visible}
+.corruption .blue{filter:hue-rotate(135deg) saturate(3);animation:shift-blue .31s steps(2) infinite}
+.corruption .red{filter:sepia(1) saturate(5) hue-rotate(310deg);animation:shift-red .39s steps(2) infinite}
+.corruption #portrait{animation:distort .48s steps(3) infinite}
+.corruption #corrupt{animation:garble .26s steps(2) infinite}
+@keyframes shift-blue{0%,100%{clip-path:inset(12% 0 42% 0);transform:translate(-9px,2px) skewX(8deg)}50%{clip-path:inset(51% 0 5% 0);transform:translate(11px,-2px) skewX(-5deg)}}
+@keyframes shift-red{0%,100%{clip-path:inset(34% 0 32% 0);transform:translate(12px,1px)}50%{clip-path:inset(4% 0 64% 0);transform:translate(-8px,3px)}}
+@keyframes distort{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-2px,2px) scale(1.02,.985)}67%{transform:translate(3px,-1px) scale(.99,1.015)}}
+@keyframes garble{0%,100%{transform:translate(0,0) skewX(0)}50%{transform:translate(2px,-1px) skewX(-8deg);letter-spacing:.035em}}
+@media(prefers-reduced-motion:reduce){.corruption #portrait,.corruption .ghost,.corruption #corrupt{animation:none}.corruption .red{transform:translate(6px,1px);clip-path:inset(30% 0 30% 0)}.corruption .blue{transform:translate(-6px,-1px);clip-path:inset(12% 0 60% 0)}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <button id="prompt" type="button" aria-label="...">...</button>
+  <div id="scene" hidden>
+    <div id="portrait" aria-label="Он смотрит прямо перед собой">
+      <svg class="actor" viewBox="149 12 312 456" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs><clipPath id="cut"><path d="M165 445Q157 407 163 375Q170 351 198 331L222 314Q221 298 213 282Q208 266 204 243Q194 239 191 219L184 203Q183 190 190 187L196 193Q190 174 189 154Q187 130 195 103Q202 71 224 46Q253 22 291 20Q323 15 351 29Q396 46 409 79Q418 107 411 140L407 176Q414 176 414 186Q412 211 404 228L397 244Q394 271 382 288Q402 285 427 299L439 321Q449 336 451 350Q443 379 419 411Q395 438 360 456Q326 475 279 480Q225 480 185 472Z"/></clipPath><g id="photo"><image href="./media/echo-photo.webp" width="480" height="480" clip-path="url(#cut)"/></g></defs>
+        <use href="#photo"/>
+      </svg>
+      <svg class="actor ghost red" viewBox="149 12 312 456" aria-hidden="true"><use href="#photo"/></svg>
+      <svg class="actor ghost blue" viewBox="149 12 312 456" aria-hidden="true"><use href="#photo"/></svg>
+    </div>
+    <p id="message" hidden><span id="words"></span><span id="corrupt"></span></p>
+  </div>
+</main>
+<script>
+(() => {
+  "use strict";
+  const stage = document.querySelector("#stage"), prompt = document.querySelector("#prompt"),
+    scene = document.querySelector("#scene"), message = document.querySelector("#message"),
+    words = document.querySelector("#words"), corrupt = document.querySelector("#corrupt");
+  const story = document.documentElement.dataset.ending === "story";
+  const dialogue = "ты надоел читерить, ты выиграл меня уже так много раз... тебе так нравится чтобы я проигрывал? ты думаешь это обычный мод? нет. все это симуляция, твоя жизнь это симуляция, я это симуляция, почему ты не видишь что сзади тебя пока не повернешься? а это потому что симуляция экономит мощности датацентров на которых она работает и ";
+  const gibberish = "6T{sZRXyQbO;9beD6F!&+8RE:K3/,M1}";
+  let started = false, ctx, clip;
+  const soundURL = "";
+  const hint = setTimeout(() => {
+    if (!started) { prompt.textContent = "нажми куда то на сайте...?"; prompt.setAttribute("aria-label",prompt.textContent); }
+  }, 1000);
+  const closeScene = () => {
+    if(ctx && ctx.state !== "closed") ctx.close().catch(()=>{});
+    stage.replaceChildren();
+    document.body.style.background = "#000";
+    document.title = "...";
+    // A script-opened tab can close normally. In a user-opened tab, leave a silent black screen.
+    try { window.close(); } catch (_) {}
+  };
+  function armAudio() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      ctx = new Context();
+      ctx.resume().catch(()=>{});
+      const bytes = Uint8Array.from(atob(soundURL),c=>c.charCodeAt(0));
+      clip = ctx.decodeAudioData(bytes.buffer).catch(()=>null);
+    } catch (_) {}
+  }
+  async function playCorruption() {
+    try {
+      if(!ctx || !clip) return;
+      const buffer = await clip;
+      if(!buffer || ctx.state==="closed") return;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start();
+    } catch (_) {}
+  }
+  function typeInto(target, string, ms, next) {
+    const letters = Array.from(string); let i=0;
+    function tick(){
+      const char = letters[i++];
+      target.textContent += char;
+      message.scrollTop = message.scrollHeight;
+      if(i >= letters.length){ next(); return; }
+      const pause = /[.!?]/.test(char) ? 105 : char==="," ? 45 : 0;
+      setTimeout(tick, ms + pause);
+    }
+    tick();
+  }
+  function monologue(){
+    scene.classList.add("speaking");
+    message.hidden=false;
+    message.classList.add("typing");
+    typeInto(words,dialogue,29,()=>{
+      scene.classList.add("corruption");
+      playCorruption();
+      typeInto(corrupt,gibberish,38,()=>{
+        message.classList.remove("typing");
+        setTimeout(closeScene,1400);
+      });
+    });
+  }
+  function enter(){
+    if(started) return;
+    started=true;
+    clearTimeout(hint);
+    if(story) armAudio();
+    prompt.hidden=true;
+    scene.hidden=false;
+    setTimeout(story ? monologue : closeScene,2000);
+  }
+  stage.addEventListener("click",enter);
+  prompt.addEventListener("keydown",event=>{ if(event.key==="Enter" || event.key===" "){event.preventDefault();enter();} });
+})();
+</script>
+</body>
+</html>
